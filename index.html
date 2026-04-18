@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentoro | Live AI Sales Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .msg-anim { animation: fadeInUp 0.3s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #chat-content::-webkit-scrollbar { width: 4px; }
+        #chat-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#f1f5f9] h-screen flex flex-col font-sans">
+
+    <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 p-2 rounded-lg text-white">
+                <i class="fas fa-robot text-lg"></i>
+            </div>
+            <h1 class="text-xl font-bold text-slate-800">Agentoro <span class="text-blue-600">v2.0</span></h1>
+        </div>
+        <div id="status-badge" class="flex items-center gap-2 bg-amber-50 px-3 py-1 rounded-full border border-amber-100">
+            <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+            <span class="text-[10px] font-bold text-amber-700 uppercase">Connecting to VPS...</span>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex flex-col items-center justify-center p-4 lg:p-8">
+        <div class="bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl border border-slate-200 flex flex-col h-[600px] overflow-hidden">
+            
+            <div class="p-5 border-b bg-slate-50/80 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Live Sales Monitor</p>
+                        <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-tighter">Endpoint: 161.97.177.100:5000</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chat-content" class="flex-1 overflow-y-auto p-6 space-y-4 bg-white">
+                <div class="flex flex-col items-center justify-center h-full text-slate-400 space-y-3">
+                    <i class="fas fa-spinner fa-spin text-2xl"></i>
+                    <p class="text-xs font-medium italic">Waiting for incoming Instagram messages...</p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t flex justify-center items-center gap-4">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest text-center">
+                    Authorized App ID: 1435934461170151 | Server-to-Server Sync Active
+                </span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // الرابط المحدث ليتوافق مع app.py
+        const VPS_ENDPOINT = "http://161.97.177.100:5000/messages";
+        const chatBox = document.getElementById('chat-content');
+        const statusBadge = document.getElementById('status-badge');
+
+        async function fetchMessages() {
+            try {
+                // محاولة جلب البيانات من السيرفر
+                const response = await fetch(VPS_ENDPOINT);
+                if (!response.ok) throw new Error('Offline');
+                
+                const messages = await response.json();
+                
+                if (messages.length > 0) {
+                    updateStatus(true);
+                    renderUI(messages);
+                }
+            } catch (error) {
+                console.error("Connection error:", error);
+                updateStatus(false);
+            }
+        }
+
+        function renderUI(data) {
+            chatBox.innerHTML = '';
+            data.forEach(msg => {
+                // رسالة المستخدم باللون الرمادي
+                chatBox.innerHTML += `
+                    <div class="flex flex-col items-start msg-anim">
+                        <span class="text-[8px] font-bold text-slate-400 ml-2 mb-1 uppercase tracking-widest">User</span>
+                        <div class="bg-slate-100 text-slate-800 px-4 py-3 rounded-2xl rounded-bl-none text-sm max-w-[85%] border border-slate-200">
+                            ${msg.user_text}
+                        </div>
+                    </div>
+                `;
+                // رد البوت باللون الأزرق (الإنجليزية)
+                chatBox.innerHTML += `
+                    <div class="flex flex-col items-end msg-anim mt-2">
+                        <span class="text-[8px] font-bold text-blue-500 mr-2 mb-1 uppercase tracking-widest">Agentoro AI (English)</span>
+                        <div class="bg-blue-600 text-white px-4 py-3 rounded-2xl rounded-br-none shadow-sm text-sm max-w-[85%]">
+                            ${msg.ai_response}
+                        </div>
+                    </div>
+                `;
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function updateStatus(isOnline) {
+            if(isOnline) {
+                statusBadge.className = "flex items-center gap-2 bg-green-50 px-3 py-1 rounded-full border border-green-100";
+                statusBadge.innerHTML = `<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                         <span class="text-[10px] font-bold text-green-700 uppercase">Live Sync: Active</span>`;
+            } else {
+                statusBadge.className = "flex items-center gap-2 bg-red-50 px-3 py-1 rounded-full border border-red-100";
+                statusBadge.innerHTML = `<span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                         <span class="text-[10px] font-bold text-red-700 uppercase">Mixed Content: Allow HTTP</span>`;
+            }
+        }
+
+        // تحديث البيانات كل 2 ثانية لتجربة حية سريعة
+        setInterval(fetchMessages, 2000);
+    </script>
+</body>
+</html>
